@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { CommandBar } from './CommandBar';
 import { StatusBar } from './StatusBar';
 import { CommandPalette } from './CommandPalette';
 
 export const AppShell = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { pathname } = useLocation();
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
@@ -14,7 +15,9 @@ export const AppShell = () => {
     <div className="h-screen flex flex-col bg-vault-bg-primary text-vault-text-primary overflow-hidden">
       <CommandBar onOpenPalette={openPalette} />
       <main className="flex-1 overflow-auto vault-grid-bg">
-        <Outlet />
+        <div key={pathname} className="route-fade-in min-h-full">
+          <Outlet />
+        </div>
       </main>
       <StatusBar />
       <CommandPalette open={paletteOpen} onOpen={openPalette} onClose={closePalette} />

@@ -37,7 +37,7 @@ export const StatusBar = () => {
         <span className="hidden sm:inline text-vault-text-dim">AES-256 VAULT</span>
       </div>
 
-      <div className="text-vault-text-primary">{formatClock(now)}</div>
+      <div className="hidden md:block text-vault-text-primary">{formatClock(now)}</div>
 
       <div className="flex items-center gap-3">
         <span>

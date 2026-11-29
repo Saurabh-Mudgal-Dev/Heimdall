@@ -137,3 +137,18 @@ body {
     linear-gradient(to bottom, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
   background-size: 36px 36px;
 }
+
+@keyframes routeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-fade-in {
+  animation: routeFadeIn 0.2s ease-out;
+}
