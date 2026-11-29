@@ -13,6 +13,12 @@ import { CasesPage } from './pages/CasesPage';
 import { CaseDetailPage } from './pages/CaseDetailPage';
 import { EvidencePage } from './pages/EvidencePage';
 import { EvidenceDetailPage } from './pages/EvidenceDetailPage';
+import { ChainOfCustodyPage } from './pages/ChainOfCustodyPage';
+import { ForensicReportsPage } from './pages/ForensicReportsPage';
+import { WarrantsPage } from './pages/WarrantsPage';
+import { AdminUsersPage } from './pages/AdminUsersPage';
+import { AdminDepartmentsPage } from './pages/AdminDepartmentsPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ROLES } from './utils/constants';
 import './index.css';
@@ -52,30 +58,16 @@ function App() {
                 <Route path="/evidence/:id" element={<EvidenceDetailPage />} />
                 <Route path="/analysis" element={<EvidencePage initialStatus="under_review" />} />
 
-                <Route
-                  path="/custody"
-                  element={
-                    <ModulePlaceholder title="Chain of Custody" subtitle="CUSTODY LEDGER" />
-                  }
-                />
-                <Route
-                  path="/custody/:evidenceId"
-                  element={
-                    <ModulePlaceholder title="Chain of Custody" subtitle="EVIDENCE CUSTODY" />
-                  }
-                />
+                <Route path="/custody" element={<ChainOfCustodyPage />} />
+                <Route path="/custody/:evidenceId" element={<ChainOfCustodyPage />} />
 
                 <Route
                   path="/chat"
-                  element={
-                    <ModulePlaceholder title="Encrypted Comms" subtitle="INTER-DEPT CHAT" />
-                  }
+                  element={<ModulePlaceholder title="Encrypted Comms" subtitle="INTER-DEPT CHAT" />}
                 />
                 <Route
                   path="/chat/:room"
-                  element={
-                    <ModulePlaceholder title="Encrypted Comms" subtitle="SECURE CHANNEL" />
-                  }
+                  element={<ModulePlaceholder title="Encrypted Comms" subtitle="SECURE CHANNEL" />}
                 />
 
                 <Route
@@ -85,12 +77,7 @@ function App() {
                     />
                   }
                 >
-                  <Route
-                    path="/reports"
-                    element={
-                      <ModulePlaceholder title="Forensic Reports" subtitle="LAB FINDINGS" />
-                    }
-                  />
+                  <Route path="/reports" element={<ForensicReportsPage />} />
                 </Route>
 
                 <Route
@@ -100,36 +87,13 @@ function App() {
                     />
                   }
                 >
-                  <Route
-                    path="/warrants"
-                    element={
-                      <ModulePlaceholder title="Warrant Requests" subtitle="JUDICIAL AUTHORIZATION" />
-                    }
-                  />
+                  <Route path="/warrants" element={<WarrantsPage />} />
                 </Route>
 
                 <Route element={<RoleGuard roles={[ROLES.SUPER_ADMIN]} />}>
-                  <Route
-                    path="/admin/users"
-                    element={
-                      <ModulePlaceholder title="Operator Management" subtitle="ADMIN // USERS" />
-                    }
-                  />
-                  <Route
-                    path="/admin/departments"
-                    element={
-                      <ModulePlaceholder
-                        title="Department Management"
-                        subtitle="ADMIN // DEPARTMENTS"
-                      />
-                    }
-                  />
-                  <Route
-                    path="/audit-logs"
-                    element={
-                      <ModulePlaceholder title="Immutable Audit Log" subtitle="ADMIN // AUDIT" />
-                    }
-                  />
+                  <Route path="/admin/users" element={<AdminUsersPage />} />
+                  <Route path="/admin/departments" element={<AdminDepartmentsPage />} />
+                  <Route path="/audit-logs" element={<AuditLogsPage />} />
                 </Route>
 
                 <Route path="*" element={<NotFoundPage />} />
