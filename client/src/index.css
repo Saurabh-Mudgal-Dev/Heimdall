@@ -130,3 +130,10 @@ body {
 @keyframes fadeIn {
   to { opacity: 1; }
 }
+
+.vault-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
