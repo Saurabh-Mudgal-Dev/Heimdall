@@ -163,6 +163,13 @@ export interface ActivityEvent {
   timestamp: string;
 }
 
+export interface NotificationPayload {
+  title: string;
+  message: string;
+  type: 'info' | 'warning' | 'alert' | string;
+  link?: string;
+}
+
 export interface AppNotification {
   type: string;
   message: string;
