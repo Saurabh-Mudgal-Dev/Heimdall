@@ -1,7 +1,7 @@
 import { AuditLogViewer } from '../components/admin/AuditLogViewer';
 
 export const AuditLogsPage = () => (
-  <div className="p-4">
+  <div className="space-y-5">
     <AuditLogViewer />
   </div>
 );

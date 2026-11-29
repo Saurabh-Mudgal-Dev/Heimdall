@@ -21,7 +21,7 @@ export const StatusBar = () => {
   }, []);
 
   return (
-    <footer className="shrink-0 h-8 bg-vault-bg-primary border-t border-vault-border px-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-vault-text-secondary">
+    <footer className="shrink-0 h-8 bg-vault-bg-primary border-t border-vault-border px-4 sm:px-5 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-vault-text-secondary">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
           {connected ? (

@@ -36,7 +36,7 @@ export const StatusBadge = ({ status, label, className = '' }: StatusBadgeProps)
 
   return (
     <span
-      className={`inline-flex items-center font-mono text-xs uppercase tracking-wider px-2 py-0.5 rounded border ${classes} ${className}`}
+      className={`inline-flex items-center font-mono text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded border ${classes} ${className}`}
     >
       {text}
     </span>

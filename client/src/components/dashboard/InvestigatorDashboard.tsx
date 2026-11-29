@@ -46,7 +46,7 @@ export const InvestigatorDashboard = () => {
   const totalEvidence = stats?.evidence.total || 0;
 
   return (
-    <div className="p-4 space-y-3">
+    <div className="space-y-4">
       <DashboardHeader
         envLabel="SECURE LAB ENVIRONMENT"
         title="Evidence Command Matrix"
@@ -66,9 +66,9 @@ export const InvestigatorDashboard = () => {
         ]}
       />
 
-      <div className="grid grid-cols-12 gap-3 items-start">
-        <div className="col-span-12 xl:col-span-8 space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-12 gap-4 items-start">
+        <div className="col-span-12 xl:col-span-8 space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <StatCard value={totalEvidence} label="Artifacts Ingested" trend="ACTIVE VAULT" />
             <StatCard
               value={verifiedCount}
@@ -110,7 +110,7 @@ export const InvestigatorDashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-3">
+      <div className="grid grid-cols-12 gap-4">
         <ForensicInspection evidence={selected} className="col-span-12 lg:col-span-4" />
         <ContentAnalysis content={selected?.content} className="col-span-12 lg:col-span-4" />
         <CustodyTimeline

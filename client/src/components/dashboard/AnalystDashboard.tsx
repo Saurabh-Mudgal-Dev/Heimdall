@@ -40,7 +40,7 @@ export const AnalystDashboard = () => {
   }
 
   return (
-    <div className="p-4 space-y-3">
+    <div className="space-y-4">
       <DashboardHeader
         envLabel="DIGITAL FORENSICS LAB"
         title="Forensic Analysis Workstation"
@@ -52,9 +52,9 @@ export const AnalystDashboard = () => {
         ]}
       />
 
-      <div className="grid grid-cols-12 gap-3 items-start">
-        <div className="col-span-12 xl:col-span-8 space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-12 gap-4 items-start">
+        <div className="col-span-12 xl:col-span-8 space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <StatCard value={stats?.evidenceQueue ?? 0} label="Evidence Queue" />
             <StatCard value={stats?.analyzedToday ?? 0} label="Analyzed Today" />
             <StatCard
@@ -79,7 +79,7 @@ export const AnalystDashboard = () => {
             onSelect={setSelected}
           />
 
-          <div className="grid grid-cols-12 gap-3">
+          <div className="grid grid-cols-12 gap-4">
             <ForensicInspection evidence={selected} className="col-span-12 md:col-span-6" />
             <ContentAnalysis
               title="Content Analysis + Hex Viewer"

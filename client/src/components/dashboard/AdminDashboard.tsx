@@ -135,7 +135,7 @@ export const AdminDashboard = () => {
   const totalCases = stats?.cases.total || 1;
 
   return (
-    <div className="p-4 space-y-3">
+    <div className="space-y-4">
       <DashboardHeader
         envLabel="SYSTEM OVERSIGHT"
         title="Heimdall Command Console"
@@ -147,9 +147,9 @@ export const AdminDashboard = () => {
         ]}
       />
 
-      <div className="grid grid-cols-12 gap-3 items-start">
-        <div className="col-span-12 xl:col-span-8 space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-12 gap-4 items-start">
+        <div className="col-span-12 xl:col-span-8 space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <StatCard value={stats?.users.total ?? 0} label="Active Users" />
             <StatCard value={stats?.cases.total ?? 0} label="Total Cases" />
             <StatCard value={stats?.evidence.total ?? 0} label="Total Evidence" />
@@ -175,7 +175,7 @@ export const AdminDashboard = () => {
             <DataTable columns={userColumns} data={users} rowKey={(row) => row._id} />
           </Panel>
 
-          <div className="grid grid-cols-12 gap-3">
+          <div className="grid grid-cols-12 gap-4">
             <Panel
               title="Departments"
               icon={Building2}

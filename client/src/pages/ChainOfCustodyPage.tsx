@@ -110,7 +110,7 @@ export const ChainOfCustodyPage = () => {
   if (loading) return <LoadingSpinner label="LOADING CUSTODY LEDGER" className="py-20" />;
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link

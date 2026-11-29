@@ -37,7 +37,7 @@ export const ForensicReportsPage = () => {
   const isAnalyst = user?.role === ROLES.FORENSIC_ANALYST;
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-5">
       <ReportList
         reports={reports}
         loading={loading}

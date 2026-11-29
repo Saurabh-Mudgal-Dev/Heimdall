@@ -29,7 +29,7 @@ export const ContentAnalysis = ({
         <EmptyState message="No payload loaded" hint="Select an artifact to inspect byte stream" />
       ) : (
         <div className="space-y-3">
-          <div className="h-12 bg-vault-bg-primary border border-vault-border rounded px-2 flex items-center justify-between gap-0.5 overflow-hidden">
+          <div className="h-12 bg-vault-bg-primary border border-vault-border rounded px-2.5 flex items-center justify-between gap-0.5 overflow-hidden">
             {waveformBars.map((height, idx) => (
               <div
                 key={idx}

@@ -1,7 +1,7 @@
 import { UserManagement } from '../components/admin/UserManagement';
 
 export const AdminUsersPage = () => (
-  <div className="p-4">
+  <div className="space-y-5">
     <UserManagement />
   </div>
 );

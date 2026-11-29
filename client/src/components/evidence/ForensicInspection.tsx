@@ -34,37 +34,37 @@ export const ForensicInspection = ({ evidence, className = '' }: ForensicInspect
       {!evidence ? (
         <EmptyState message="No artifact selected" hint="Select a row in the evidence matrix" />
       ) : (
-        <div className="space-y-2 font-mono text-xs">
-          <div className="grid grid-cols-[100px_1fr] gap-2 items-center">
+        <div className="space-y-3 font-mono text-xs">
+          <div className="grid grid-cols-[108px_1fr] gap-3 items-center">
             <span className="text-vault-text-secondary">Type</span>
             <span className="text-vault-text-primary truncate">
               : {evidence.type} {evidence.mimeType ? `(${evidence.mimeType})` : ''}
             </span>
           </div>
-          <div className="grid grid-cols-[100px_1fr] gap-2 items-center">
+          <div className="grid grid-cols-[108px_1fr] gap-3 items-center">
             <span className="text-vault-text-secondary">Size</span>
             <span className="text-vault-text-primary">: {formatFileSize(evidence.fileSize)}</span>
           </div>
-          <div className="grid grid-cols-[100px_1fr] gap-2 items-center">
+          <div className="grid grid-cols-[108px_1fr] gap-3 items-center">
             <span className="text-vault-text-secondary">SHA-256</span>
             <span className="text-vault-green/90 truncate" title={evidence.sha256Hash}>
               : {truncateHash(evidence.sha256Hash, 14) || '—'}
             </span>
           </div>
-          <div className="grid grid-cols-[100px_1fr] gap-2 items-center">
+          <div className="grid grid-cols-[108px_1fr] gap-3 items-center">
             <span className="text-vault-text-secondary">MD5</span>
             <span className="text-vault-text-primary truncate" title={evidence.md5Hash}>
               : {truncateHash(evidence.md5Hash, 12) || '—'}
             </span>
           </div>
-          <div className="grid grid-cols-[100px_1fr] gap-2 items-center">
+          <div className="grid grid-cols-[108px_1fr] gap-3 items-center">
             <span className="text-vault-text-secondary">Status</span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <span>:</span>
               <StatusBadge status={evidence.status} />
             </div>
           </div>
-          <div className="grid grid-cols-[100px_1fr] gap-2 items-center">
+          <div className="grid grid-cols-[108px_1fr] gap-3 items-center">
             <span className="text-vault-text-secondary">Confidence</span>
             <span className="text-vault-green">: {formatConfidence(evidence.confidence)}</span>
           </div>

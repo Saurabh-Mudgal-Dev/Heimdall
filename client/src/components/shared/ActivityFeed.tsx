@@ -40,7 +40,7 @@ export const ActivityFeed = ({
 
   return (
     <Panel title={title} icon={Activity} className={className} bodyClassName="p-0">
-      <div className="max-h-80 overflow-y-auto divide-y divide-vault-border/50">
+      <div className="max-h-[340px] overflow-y-auto divide-y divide-vault-border/50">
         {items.length === 0 && <EmptyState message="No activity yet" hint="Events appear as they happen" />}
 
         {items.map((item) => (
@@ -55,18 +55,18 @@ export const ActivityFeed = ({
             />
             <div className="min-w-0 flex-1">
               <p className="text-sm text-vault-text-primary break-words">{item.message}</p>
-              <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                <span className="font-mono text-[10px] text-vault-text-dim">
+              <div className="flex flex-wrap items-center gap-2.5 mt-1">
+                <span className="font-mono text-[11px] text-vault-text-dim">
                   {formatRelativeTime(item.timestamp)}
                 </span>
                 {item.performedBy?.name && (
-                  <span className="font-mono text-[10px] text-vault-text-secondary">
+                  <span className="font-mono text-[11px] text-vault-text-secondary">
                     {item.performedBy.name}
                     {item.performedBy.role ? ` · ${item.performedBy.role}` : ''}
                   </span>
                 )}
                 {item.entity && (
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-vault-green/60">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-vault-green/60">
                     {item.entity}
                   </span>
                 )}

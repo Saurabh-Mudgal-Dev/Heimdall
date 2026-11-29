@@ -109,7 +109,7 @@ export const ProsecutorDashboard = () => {
   ];
 
   return (
-    <div className="p-4 space-y-3">
+    <div className="space-y-4">
       <DashboardHeader
         envLabel="JUDICIAL REVIEW DESK"
         title="Prosecutorial Command Matrix"
@@ -121,9 +121,9 @@ export const ProsecutorDashboard = () => {
         ]}
       />
 
-      <div className="grid grid-cols-12 gap-3 items-start">
-        <div className="col-span-12 xl:col-span-8 space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-12 gap-4 items-start">
+        <div className="col-span-12 xl:col-span-8 space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <StatCard value={stats?.assignedCases ?? 0} label="Assigned Cases" />
             <StatCard value={stats?.pendingReviews ?? 0} label="Pending Review" />
             <StatCard value={stats?.warrantQueue ?? 0} label="Warrant Queue" />
@@ -155,7 +155,7 @@ export const ProsecutorDashboard = () => {
             />
           </Panel>
 
-          <div className="grid grid-cols-12 gap-3">
+          <div className="grid grid-cols-12 gap-4">
             <Panel
               title="Warrant Review Queue"
               icon={Scale}

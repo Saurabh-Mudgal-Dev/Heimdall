@@ -95,7 +95,7 @@ export function DataTable<T>({
   return (
     <div>
       {filters && filters.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 mb-3">
+        <div className="flex flex-wrap items-center gap-1.5 mb-3">
           {filters.map((filter) => {
             const isActive = filter.value === activeFilter;
             return (
@@ -103,7 +103,7 @@ export function DataTable<T>({
                 key={filter.value}
                 type="button"
                 onClick={() => onFilterChange?.(filter.value)}
-                className={`font-mono text-[10px] uppercase tracking-widest px-2 py-1 rounded border transition-colors ${
+                className={`font-mono text-[11px] uppercase tracking-widest px-2.5 py-1 rounded border transition-colors ${
                   isActive
                     ? 'border-vault-green-dim bg-vault-green-dark text-vault-green'
                     : 'border-vault-border text-vault-text-secondary hover:text-vault-text-primary hover:border-vault-text-dim'
@@ -129,7 +129,7 @@ export function DataTable<T>({
                   <th
                     key={column.key}
                     onClick={() => toggleSort(column)}
-                    className={`px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-vault-text-secondary whitespace-nowrap select-none ${
+                    className={`px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-vault-text-secondary whitespace-nowrap select-none ${
                       column.sortable === false ? '' : 'cursor-pointer hover:text-vault-text-primary'
                     }`}
                   >

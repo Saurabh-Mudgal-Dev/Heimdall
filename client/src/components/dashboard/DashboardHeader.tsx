@@ -36,7 +36,7 @@ export const DashboardHeader = ({ envLabel, title, subtitle, chips }: DashboardH
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-vault-green/75">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-vault-green/75">
           // {envLabel}
         </p>
         <h1 className="font-mono text-xl md:text-2xl text-vault-text-primary tracking-wide mt-0.5">
@@ -55,7 +55,7 @@ export const DashboardHeader = ({ envLabel, title, subtitle, chips }: DashboardH
               {renderIcon(chip.icon)}
             </div>
             <div className="font-mono">
-              <p className="text-[9px] uppercase tracking-widest text-vault-text-secondary">
+              <p className="text-[10px] uppercase tracking-widest text-vault-text-secondary">
                 {chip.label}
               </p>
               <p className="text-xs text-vault-text-primary tracking-wider mt-0.5">{chip.value}</p>

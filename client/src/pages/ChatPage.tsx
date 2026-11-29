@@ -119,7 +119,7 @@ export const ChatPage = () => {
   const activeMeta = rooms.find((r) => r.id === activeRoom);
 
   return (
-    <div className="p-4 h-[calc(100vh-96px)] flex flex-col md:flex-row gap-3 min-h-[480px]">
+    <div className="h-[calc(100vh-124px)] flex flex-col md:flex-row gap-4 min-h-[480px]">
       <div className="w-full md:w-[300px] shrink-0 h-56 md:h-full">
         <ChatRoomList
           rooms={rooms}

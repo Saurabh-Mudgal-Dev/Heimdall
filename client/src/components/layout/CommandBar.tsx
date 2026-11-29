@@ -93,18 +93,18 @@ export const CommandBar = ({ onOpenPalette }: CommandBarProps) => {
   };
 
   return (
-    <header className="shrink-0 bg-vault-bg-secondary/95 border-b border-vault-border px-4 py-2.5 flex items-center justify-between gap-4 z-30">
-      <div className="flex items-center gap-5 min-w-0">
+    <header className="shrink-0 bg-vault-bg-secondary/95 border-b border-vault-border px-4 sm:px-5 py-2.5 flex items-center justify-between gap-4 z-30">
+      <div className="flex items-center gap-6 min-w-0">
         <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="w-7 h-7 rounded border border-vault-green/40 bg-vault-green-dark flex items-center justify-center shadow-[0_0_10px_rgba(0,255,136,0.18)] group-hover:border-vault-green transition-colors">
-            <Terminal className="w-3.5 h-3.5 text-vault-green" />
+          <div className="w-8 h-8 rounded border border-vault-green/40 bg-vault-green-dark flex items-center justify-center shadow-[0_0_10px_rgba(0,255,136,0.18)] group-hover:border-vault-green transition-colors">
+            <Terminal className="w-4 h-4 text-vault-green" />
           </div>
           <span className="font-mono text-sm uppercase tracking-[0.22em] text-vault-green">
             ◈ HEIMDALL
           </span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1.5 overflow-x-auto">
+        <nav className="hidden lg:flex items-center gap-2 overflow-x-auto">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = isTabActive(tab);

@@ -37,7 +37,7 @@ export const WarrantsPage = () => {
   const canCreate = user?.role === ROLES.INVESTIGATOR;
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-5">
       <WarrantList
         warrants={warrants}
         loading={loading}

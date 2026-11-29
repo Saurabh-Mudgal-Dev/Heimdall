@@ -55,14 +55,14 @@ export const CustodyTimeline = ({
               }`}
             />
             <div className="min-w-0">
-              <span className="inline-block font-mono text-[11px] uppercase tracking-wider text-vault-text-primary bg-vault-bg-tertiary border border-vault-border px-2 py-0.5 rounded">
+              <span className="inline-block font-mono text-[11px] uppercase tracking-wider text-vault-text-primary bg-vault-bg-tertiary border border-vault-border px-2.5 py-0.5 rounded">
                 {entry.action}
               </span>
               {entry.notes && (
-                <p className="text-[11px] text-vault-text-secondary mt-1 truncate">{entry.notes}</p>
+                <p className="text-xs text-vault-text-secondary mt-1.5 truncate">{entry.notes}</p>
               )}
             </div>
-            <div className="text-right font-mono text-[10px] shrink-0">
+            <div className="text-right font-mono text-[11px] shrink-0">
               <p className="text-vault-text-secondary">{formatDate(entry.timestamp)}</p>
               <p className="text-vault-green/80 mt-0.5">
                 by {entry.performedBy?.name || 'System'}
