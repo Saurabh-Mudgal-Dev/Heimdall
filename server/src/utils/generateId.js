@@ -1,15 +1,18 @@
 const mongoose = require('mongoose');
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const nextSequentialId = async (collection, field, prefix, start, pad = 4) => {
-  const docs = await mongoose.connection
+  const [result] = await mongoose.connection
     .collection(collection)
-    .find({ [field]: { $regex: `^${prefix}` } }, { projection: { [field]: 1 } })
+    .aggregate([
+      { $match: { [field]: { $regex: `^${escapeRegex(prefix)}\\d+$` } } },
+      { $project: { n: { $toInt: { $substrBytes: [`$${field}`, prefix.length, 10] } } } },
+      { $group: { _id: null, max: { $max: '$n' } } },
+    ])
     .toArray();
 
-  const highest = docs.reduce((max, doc) => {
-    const n = parseInt(String(doc[field]).slice(prefix.length), 10);
-    return Number.isNaN(n) ? max : Math.max(max, n);
-  }, start - 1);
+  const highest = result ? result.max : start - 1;
 
   return `${prefix}${String(highest + 1).padStart(pad, '0')}`;
 };

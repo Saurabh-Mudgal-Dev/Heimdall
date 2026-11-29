@@ -6,6 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const departmentRoutes = require('./routes/departmentRoutes');
 const caseRoutes = require('./routes/caseRoutes');
+const evidenceRoutes = require('./routes/evidenceRoutes');
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/cases', caseRoutes);
+app.use('/api/evidence', evidenceRoutes);
 
 app.use(errorMiddleware);
 

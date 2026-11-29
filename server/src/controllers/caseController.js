@@ -21,23 +21,23 @@ const CASE_POPULATE = [
 const buildFilter = (req) => {
   const { status, priority, category, department, search } = req.query;
   const filter = {};
+  const conditions = [];
 
-  if (status) filter.status = status;
   if (priority) filter.priority = priority;
   if (category) filter.category = category;
   if (department) filter.department = department;
 
+  if (status) conditions.push({ status });
+
   if (req.user.role === 'investigator') {
-    filter.$and = [
-      { $or: [{ createdBy: req.user._id }, { assignedInvestigators: req.user._id }] },
-    ];
-    if (status) filter.$and.push({ status });
-    delete filter.status;
+    conditions.push({
+      $or: [{ createdBy: req.user._id }, { assignedInvestigators: req.user._id }],
+    });
+  } else if (req.user.role === 'prosecutor') {
+    conditions.push({ assignedProsecutor: req.user._id });
   }
 
-  if (req.user.role === 'prosecutor') {
-    filter.assignedProsecutor = req.user._id;
-  }
+  if (conditions.length) filter.$and = conditions;
 
   if (search) {
     filter.$or = [
