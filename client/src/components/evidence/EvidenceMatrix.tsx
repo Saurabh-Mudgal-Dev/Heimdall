@@ -22,6 +22,7 @@ interface EvidenceMatrixProps {
     ingested: number;
   };
   title?: string;
+  headerRight?: React.ReactNode;
   className?: string;
 }
 
@@ -34,6 +35,7 @@ export const EvidenceMatrix = ({
   onSelect,
   counts,
   title = 'Encrypted Evidence Matrix',
+  headerRight,
   className = '',
 }: EvidenceMatrixProps) => {
   const filters: FilterOption[] = [
@@ -106,7 +108,7 @@ export const EvidenceMatrix = ({
   ];
 
   return (
-    <Panel title={title} icon={Grid} className={className}>
+    <Panel title={title} icon={Grid} headerRight={headerRight} className={className}>
       <DataTable
         columns={columns}
         data={evidence}

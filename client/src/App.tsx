@@ -9,6 +9,10 @@ import { Panel } from './components/ui/Panel';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { CasesPage } from './pages/CasesPage';
+import { CaseDetailPage } from './pages/CaseDetailPage';
+import { EvidencePage } from './pages/EvidencePage';
+import { EvidenceDetailPage } from './pages/EvidenceDetailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ROLES } from './utils/constants';
 import './index.css';
@@ -41,33 +45,12 @@ function App() {
               <Route element={<AppShell />}>
                 <Route path="/" element={<DashboardPage />} />
 
-                <Route
-                  path="/cases"
-                  element={<ModulePlaceholder title="Case Registry" subtitle="CASES MODULE" />}
-                />
-                <Route
-                  path="/cases/:id"
-                  element={<ModulePlaceholder title="Case Dossier" subtitle="CASE DETAIL" />}
-                />
+                <Route path="/cases" element={<CasesPage />} />
+                <Route path="/cases/:id" element={<CaseDetailPage />} />
 
-                <Route
-                  path="/evidence"
-                  element={
-                    <ModulePlaceholder title="Encrypted Evidence Matrix" subtitle="EVIDENCE VAULT" />
-                  }
-                />
-                <Route
-                  path="/evidence/:id"
-                  element={
-                    <ModulePlaceholder title="Forensic Inspection" subtitle="EVIDENCE DETAIL" />
-                  }
-                />
-                <Route
-                  path="/analysis"
-                  element={
-                    <ModulePlaceholder title="Content Analysis Queue" subtitle="FORENSIC ANALYSIS" />
-                  }
-                />
+                <Route path="/evidence" element={<EvidencePage />} />
+                <Route path="/evidence/:id" element={<EvidenceDetailPage />} />
+                <Route path="/analysis" element={<EvidencePage initialStatus="under_review" />} />
 
                 <Route
                   path="/custody"
