@@ -2,6 +2,7 @@ const Case = require('../models/Case');
 const Department = require('../models/Department');
 const ApiError = require('../utils/ApiError');
 const auditEmitter = require('../utils/auditEmitter');
+const { emitActivity, notifyUser } = require('../config/socket');
 const { generateCaseNumber } = require('../utils/generateId');
 
 const STATUS_TRANSITIONS = {
@@ -97,6 +98,15 @@ const create = async (req, res, next) => {
       performedBy: req.user._id,
       details: { caseNumber: newCase.caseNumber, title: newCase.title, priority: newCase.priority },
       ipAddress: req.ip,
+    });
+
+    emitActivity({
+      type: 'CASE_CREATED',
+      message: `Case ${newCase.caseNumber} created by ${req.user.name}`,
+      entity: 'Case',
+      entityId: newCase._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
     });
 
     res.status(201).json({
@@ -195,6 +205,15 @@ const update = async (req, res, next) => {
       ipAddress: req.ip,
     });
 
+    emitActivity({
+      type: 'CASE_UPDATED',
+      message: `Case ${updated.caseNumber} updated by ${req.user.name}`,
+      entity: 'Case',
+      entityId: updated._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
+    });
+
     res.status(200).json({
       success: true,
       message: 'Case updated',
@@ -238,6 +257,25 @@ const updateStatus = async (req, res, next) => {
       ipAddress: req.ip,
     });
 
+    emitActivity({
+      type: 'CASE_STATUS_CHANGED',
+      message: `Case ${foundCase.caseNumber} moved from ${previousStatus} to ${status} by ${req.user.name}`,
+      entity: 'Case',
+      entityId: foundCase._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
+    });
+
+    if (status === 'pending_review' && foundCase.assignedProsecutor) {
+      notifyUser(foundCase.assignedProsecutor, {
+        type: 'CASE_PENDING_REVIEW',
+        message: `Case ${foundCase.caseNumber} is awaiting your review`,
+        entity: 'Case',
+        entityId: foundCase._id,
+        timestamp: new Date(),
+      });
+    }
+
     res.status(200).json({
       success: true,
       message: `Case status changed to ${status}`,
@@ -264,6 +302,15 @@ const remove = async (req, res, next) => {
       performedBy: req.user._id,
       details: { caseNumber: archived.caseNumber },
       ipAddress: req.ip,
+    });
+
+    emitActivity({
+      type: 'CASE_ARCHIVED',
+      message: `Case ${archived.caseNumber} archived by ${req.user.name}`,
+      entity: 'Case',
+      entityId: archived._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
     });
 
     res.status(200).json({

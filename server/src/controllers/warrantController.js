@@ -2,6 +2,7 @@ const WarrantRequest = require('../models/WarrantRequest');
 const Case = require('../models/Case');
 const ApiError = require('../utils/ApiError');
 const auditEmitter = require('../utils/auditEmitter');
+const { emitActivity, notifyUser } = require('../config/socket');
 const { generateWarrantId } = require('../utils/generateId');
 
 const WARRANT_POPULATE = [
@@ -50,6 +51,25 @@ const create = async (req, res, next) => {
       details: { requestId: warrant.requestId, type: warrant.type, urgency: warrant.urgency },
       ipAddress: req.ip,
     });
+
+    emitActivity({
+      type: 'WARRANT_REQUESTED',
+      message: `Warrant ${warrant.requestId} requested by ${req.user.name}`,
+      entity: 'WarrantRequest',
+      entityId: warrant._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
+    });
+
+    if (parentCase.assignedProsecutor) {
+      notifyUser(parentCase.assignedProsecutor, {
+        type: 'WARRANT_SUBMITTED',
+        message: `Warrant ${warrant.requestId} awaits your review on case ${parentCase.caseNumber}`,
+        entity: 'WarrantRequest',
+        entityId: warrant._id,
+        timestamp: new Date(),
+      });
+    }
 
     res.status(201).json({
       success: true,
@@ -152,6 +172,15 @@ const review = async (req, res, next) => {
       performedBy: req.user._id,
       details: { requestId: warrant.requestId, status, reviewNotes },
       ipAddress: req.ip,
+    });
+
+    emitActivity({
+      type: 'WARRANT_REVIEWED',
+      message: `Warrant ${warrant.requestId} ${status} by ${req.user.name}`,
+      entity: 'WarrantRequest',
+      entityId: warrant._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
     });
 
     res.status(200).json({

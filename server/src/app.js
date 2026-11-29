@@ -12,6 +12,7 @@ const forensicReportRoutes = require('./routes/forensicReportRoutes');
 const warrantRoutes = require('./routes/warrantRoutes');
 const auditLogRoutes = require('./routes/auditLogRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use('/api/forensic-reports', forensicReportRoutes);
 app.use('/api/warrants', warrantRoutes);
 app.use('/api/audit-logs', auditLogRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.use(errorMiddleware);
 

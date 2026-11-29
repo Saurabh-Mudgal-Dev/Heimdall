@@ -3,6 +3,7 @@ const Evidence = require('../models/Evidence');
 const Case = require('../models/Case');
 const ApiError = require('../utils/ApiError');
 const auditEmitter = require('../utils/auditEmitter');
+const { emitActivity, notifyUser } = require('../config/socket');
 const { generateReportId } = require('../utils/generateId');
 
 const REPORT_POPULATE = [
@@ -66,6 +67,25 @@ const create = async (req, res, next) => {
       details: { reportId: report.reportId, evidence: evidence._id, conclusion: report.conclusion },
       ipAddress: req.ip,
     });
+
+    emitActivity({
+      type: 'REPORT_SUBMITTED',
+      message: `Forensic report ${report.reportId} submitted by ${req.user.name}`,
+      entity: 'ForensicReport',
+      entityId: report._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
+    });
+
+    if (parentCase.assignedProsecutor) {
+      notifyUser(parentCase.assignedProsecutor, {
+        type: 'REPORT_SUBMITTED',
+        message: `Report ${report.reportId} is ready for review on case ${parentCase.caseNumber}`,
+        entity: 'ForensicReport',
+        entityId: report._id,
+        timestamp: new Date(),
+      });
+    }
 
     res.status(201).json({
       success: true,
@@ -217,6 +237,15 @@ const review = async (req, res, next) => {
       performedBy: req.user._id,
       details: { reportId: report.reportId, status, reviewNotes },
       ipAddress: req.ip,
+    });
+
+    emitActivity({
+      type: 'REPORT_REVIEWED',
+      message: `Forensic report ${report.reportId} ${status} by ${req.user.name}`,
+      entity: 'ForensicReport',
+      entityId: report._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
     });
 
     res.status(200).json({

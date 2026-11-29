@@ -2,6 +2,7 @@ const ChainOfCustody = require('../models/ChainOfCustody');
 const Evidence = require('../models/Evidence');
 const ApiError = require('../utils/ApiError');
 const auditEmitter = require('../utils/auditEmitter');
+const { emitActivity } = require('../config/socket');
 
 const ACTION_ROLES = {
   transfer: ['investigator', 'super_admin'],
@@ -96,6 +97,15 @@ const addEntry = async (req, res, next) => {
       ipAddress: req.ip,
     });
 
+    emitActivity({
+      type: 'CUSTODY_ENTRY_ADDED',
+      message: `${action} recorded on custody chain for ${evidence.evidenceId} by ${req.user.name}`,
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
+    });
+
     if (action === 'seal') {
       auditEmitter.emit('audit', {
         action: 'CUSTODY_SEALED',
@@ -104,6 +114,15 @@ const addEntry = async (req, res, next) => {
         performedBy: req.user._id,
         details: { evidenceId: evidence.evidenceId },
         ipAddress: req.ip,
+      });
+
+      emitActivity({
+        type: 'CUSTODY_SEALED',
+        message: `Custody chain for ${evidence.evidenceId} sealed by ${req.user.name}`,
+        entity: 'Evidence',
+        entityId: evidence._id,
+        performedBy: { name: req.user.name, role: req.user.role },
+        timestamp: new Date(),
       });
     }
 

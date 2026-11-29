@@ -3,6 +3,7 @@ const Case = require('../models/Case');
 const ChainOfCustody = require('../models/ChainOfCustody');
 const ApiError = require('../utils/ApiError');
 const auditEmitter = require('../utils/auditEmitter');
+const { emitActivity } = require('../config/socket');
 const { generateEvidenceId } = require('../utils/generateId');
 const {
   generateSHA256,
@@ -79,6 +80,15 @@ const create = async (req, res, next) => {
       performedBy: req.user._id,
       details: { evidenceId: evidence.evidenceId, case: caseRef, type: evidence.type },
       ipAddress: req.ip,
+    });
+
+    emitActivity({
+      type: 'EVIDENCE_INGESTED',
+      message: `Evidence ${evidence.evidenceId} ingested by ${req.user.name}`,
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
     });
 
     res.status(201).json({
@@ -172,6 +182,15 @@ const update = async (req, res, next) => {
       ipAddress: req.ip,
     });
 
+    emitActivity({
+      type: 'EVIDENCE_UPDATED',
+      message: `Evidence ${evidence.evidenceId} updated by ${req.user.name}`,
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
+    });
+
     res.status(200).json({
       success: true,
       message: 'Evidence updated',
@@ -211,6 +230,15 @@ const analyze = async (req, res, next) => {
       ipAddress: req.ip,
     });
 
+    emitActivity({
+      type: 'EVIDENCE_STATUS_CHANGED',
+      message: `Evidence ${evidence.evidenceId} marked ${evidence.status} by ${req.user.name}`,
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
+    });
+
     res.status(200).json({
       success: true,
       message: 'Evidence analyzed',
@@ -241,6 +269,15 @@ const flag = async (req, res, next) => {
       performedBy: req.user._id,
       details: { evidenceId: evidence.evidenceId, note },
       ipAddress: req.ip,
+    });
+
+    emitActivity({
+      type: 'EVIDENCE_FLAGGED',
+      message: `Evidence ${evidence.evidenceId} flagged by ${req.user.name}`,
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: { name: req.user.name, role: req.user.role },
+      timestamp: new Date(),
     });
 
     res.status(200).json({

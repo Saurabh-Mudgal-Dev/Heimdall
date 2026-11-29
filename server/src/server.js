@@ -1,6 +1,7 @@
 const http = require('http');
 const app = require('./app');
 const connectDB = require('./config/db');
+const { initializeSocket } = require('./config/socket');
 const { port, nodeEnv } = require('./config/env');
 
 process.on('uncaughtException', (err) => {
@@ -9,6 +10,7 @@ process.on('uncaughtException', (err) => {
 });
 
 const server = http.createServer(app);
+initializeSocket(server);
 
 const startServer = async () => {
   await connectDB();
