@@ -19,13 +19,24 @@ const EVIDENCE_POPULATE = [
 
 const create = async (req, res, next) => {
   try {
-    const { type, title, description, source, case: caseId, tags, content, metadata } = req.body;
+    const {
+      type,
+      title,
+      description,
+      source,
+      case: caseBody,
+      caseId,
+      tags,
+      content,
+      metadata,
+    } = req.body;
+    const caseRef = caseId || caseBody;
 
-    if (!type || !title || !source || !caseId) {
+    if (!type || !title || !source || !caseRef) {
       throw new ApiError(400, 'Type, title, source and case are required');
     }
 
-    const parentCase = await Case.findById(caseId);
+    const parentCase = await Case.findById(caseRef);
     if (!parentCase) throw new ApiError(404, 'Case not found');
 
     const evidence = await Evidence.create({
@@ -34,9 +45,9 @@ const create = async (req, res, next) => {
       title,
       description,
       source,
-      case: caseId,
-      sha256Hash: generateSHA256(`${title}${caseId}`),
-      md5Hash: generateMD5(`${title}${caseId}`),
+      case: caseRef,
+      sha256Hash: generateSHA256(`${title}${caseRef}`),
+      md5Hash: generateMD5(`${title}${caseRef}`),
       fileSize: generateFileSize(),
       mimeType: getMimeType(type),
       tags,
@@ -45,7 +56,7 @@ const create = async (req, res, next) => {
       addedBy: req.user._id,
     });
 
-    await Case.findByIdAndUpdate(caseId, { $push: { evidence: evidence._id } });
+    await Case.findByIdAndUpdate(caseRef, { $push: { evidence: evidence._id } });
 
     await ChainOfCustody.create({
       evidence: evidence._id,

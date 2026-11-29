@@ -1,0 +1,99 @@
+const ChainOfCustody = require('../models/ChainOfCustody');
+const Evidence = require('../models/Evidence');
+const ApiError = require('../utils/ApiError');
+
+const ACTION_ROLES = {
+  transfer: ['investigator', 'super_admin'],
+  analyze: ['forensic_analyst', 'super_admin'],
+  verify: ['forensic_analyst', 'super_admin'],
+  review: ['prosecutor', 'super_admin'],
+  seal: ['super_admin'],
+};
+
+const CUSTODY_POPULATE = [
+  { path: 'entries.performedBy', select: 'name email role badgeNumber' },
+  { path: 'entries.department', select: 'name code' },
+  { path: 'currentHolder', select: 'name email role badgeNumber' },
+];
+
+const getByEvidence = async (req, res, next) => {
+  try {
+    const custody = await ChainOfCustody.findOne({ evidence: req.params.evidenceId })
+      .populate(CUSTODY_POPULATE)
+      .populate('evidence', 'evidenceId title type status');
+
+    if (!custody) throw new ApiError(404, 'Chain of custody not found for this evidence');
+
+    res.status(200).json({
+      success: true,
+      message: 'Chain of custody retrieved',
+      data: custody,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const addEntry = async (req, res, next) => {
+  try {
+    const { action, notes, department, currentHolder } = req.body;
+    if (!action) throw new ApiError(400, 'Action is required');
+
+    const allowedRoles = ACTION_ROLES[action];
+    if (!allowedRoles) {
+      throw new ApiError(
+        400,
+        `Invalid action. Allowed: ${Object.keys(ACTION_ROLES).join(', ')}`
+      );
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      throw new ApiError(
+        403,
+        `Role '${req.user.role}' cannot perform '${action}'. Allowed roles: [${allowedRoles.join(', ')}]`
+      );
+    }
+
+    const evidence = await Evidence.findById(req.params.evidenceId);
+    if (!evidence) throw new ApiError(404, 'Evidence not found');
+
+    const custody = await ChainOfCustody.findOne({ evidence: evidence._id });
+    if (custody && custody.isSealed) {
+      throw new ApiError(400, 'Chain of custody is sealed and cannot be modified');
+    }
+
+    const entry = {
+      action,
+      performedBy: req.user._id,
+      department: department || req.user.department,
+      notes,
+    };
+
+    const updated = custody
+      ? await ChainOfCustody.findByIdAndUpdate(
+          custody._id,
+          {
+            $push: { entries: entry },
+            currentHolder: currentHolder || req.user._id,
+            ...(action === 'seal' ? { isSealed: true } : {}),
+          },
+          { new: true }
+        )
+      : await ChainOfCustody.create({
+          evidence: evidence._id,
+          entries: [entry],
+          currentHolder: currentHolder || req.user._id,
+          isSealed: action === 'seal',
+        });
+
+    res.status(201).json({
+      success: true,
+      message: 'Custody entry added',
+      data: await ChainOfCustody.findById(updated._id).populate(CUSTODY_POPULATE),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getByEvidence, addEntry };

@@ -7,6 +7,9 @@ const userRoutes = require('./routes/userRoutes');
 const departmentRoutes = require('./routes/departmentRoutes');
 const caseRoutes = require('./routes/caseRoutes');
 const evidenceRoutes = require('./routes/evidenceRoutes');
+const custodyRoutes = require('./routes/custodyRoutes');
+const forensicReportRoutes = require('./routes/forensicReportRoutes');
+const warrantRoutes = require('./routes/warrantRoutes');
 
 const app = express();
 
@@ -23,6 +26,9 @@ app.use('/api/users', userRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/cases', caseRoutes);
 app.use('/api/evidence', evidenceRoutes);
+app.use('/api/custody', custodyRoutes);
+app.use('/api/forensic-reports', forensicReportRoutes);
+app.use('/api/warrants', warrantRoutes);
 
 app.use(errorMiddleware);
 
