@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const { clientUrl } = require('./config/env');
 const errorMiddleware = require('./middlewares/errorMiddleware');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -13,7 +14,7 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'Heimdall API is running', timestamp: new Date() });
 });
 
-// routes will be mounted here
+app.use('/api/auth', authRoutes);
 
 app.use(errorMiddleware);
 
