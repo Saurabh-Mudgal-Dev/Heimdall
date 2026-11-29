@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Activity } from 'lucide-react';
 import { Panel } from '../ui/Panel';
 import { EmptyState } from '../ui/EmptyState';
-import { connectSocket } from '../../services/socket';
+import { useSocket } from '../../hooks/useSocket';
 import { formatRelativeTime } from '../../utils/formatters';
 import type { ActivityEvent } from '../../types';
 
@@ -17,39 +17,26 @@ interface FeedItem extends ActivityEvent {
   live: boolean;
 }
 
-const toItem = (event: ActivityEvent, index: number): FeedItem => ({
-  ...event,
-  id: `${event.timestamp}-${event.entityId || event.entity}-${index}`,
-  live: false,
-});
-
 export const ActivityFeed = ({
   events = [],
   title = 'Activity Stream',
   className = '',
 }: ActivityFeedProps) => {
-  const [liveEvents, setLiveEvents] = useState<FeedItem[]>([]);
+  const { activityEvents } = useSocket();
 
-  useEffect(() => {
-    if (!localStorage.getItem('accessToken')) return;
-
-    const socket = connectSocket();
-    const handleActivity = (event: ActivityEvent) => {
-      setLiveEvents((previous) =>
-        [{ ...event, id: `${event.timestamp}-${Math.random()}`, live: true }, ...previous].slice(0, 50)
-      );
-    };
-
-    socket.on('activity_update', handleActivity);
-    return () => {
-      socket.off('activity_update', handleActivity);
-    };
-  }, []);
-
-  const items = useMemo(
-    () => [...liveEvents, ...events.map(toItem)],
-    [liveEvents, events]
-  );
+  const items = useMemo<FeedItem[]>(() => {
+    const live = activityEvents.map((event, index) => ({
+      ...event,
+      id: `live-${event.timestamp}-${event.entityId}-${index}`,
+      live: true,
+    }));
+    const seeded = events.map((event, index) => ({
+      ...event,
+      id: `seed-${event.timestamp}-${event.entityId}-${index}`,
+      live: false,
+    }));
+    return [...live, ...seeded].slice(0, 50);
+  }, [activityEvents, events]);
 
   return (
     <Panel title={title} icon={Activity} className={className} bodyClassName="p-0">

@@ -5,7 +5,6 @@ import { SocketProvider } from './context/SocketContext';
 import { ProtectedRoute } from './guards/ProtectedRoute';
 import { RoleGuard } from './guards/RoleGuard';
 import { AppShell } from './components/layout/AppShell';
-import { Panel } from './components/ui/Panel';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -14,6 +13,7 @@ import { CaseDetailPage } from './pages/CaseDetailPage';
 import { EvidencePage } from './pages/EvidencePage';
 import { EvidenceDetailPage } from './pages/EvidenceDetailPage';
 import { ChainOfCustodyPage } from './pages/ChainOfCustodyPage';
+import { ChatPage } from './pages/ChatPage';
 import { ForensicReportsPage } from './pages/ForensicReportsPage';
 import { WarrantsPage } from './pages/WarrantsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
@@ -22,21 +22,6 @@ import { AuditLogsPage } from './pages/AuditLogsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ROLES } from './utils/constants';
 import './index.css';
-
-const ModulePlaceholder = ({ title, subtitle }: { title: string; subtitle: string }) => (
-  <div className="p-6 max-w-4xl mx-auto">
-    <Panel title={title}>
-      <div className="font-mono space-y-2 py-4">
-        <p className="text-xs text-vault-green uppercase tracking-widest">
-          &gt; MODULE ONLINE // {subtitle}
-        </p>
-        <p className="text-xs text-vault-text-secondary">
-          Awaiting feature module integration in subsequent build commits.
-        </p>
-      </div>
-    </Panel>
-  </div>
-);
 
 function App() {
   return (
@@ -61,14 +46,8 @@ function App() {
                 <Route path="/custody" element={<ChainOfCustodyPage />} />
                 <Route path="/custody/:evidenceId" element={<ChainOfCustodyPage />} />
 
-                <Route
-                  path="/chat"
-                  element={<ModulePlaceholder title="Encrypted Comms" subtitle="INTER-DEPT CHAT" />}
-                />
-                <Route
-                  path="/chat/:room"
-                  element={<ModulePlaceholder title="Encrypted Comms" subtitle="SECURE CHANNEL" />}
-                />
+                <Route path="/chat" element={<ChatPage />} />
+                <Route path="/chat/:room" element={<ChatPage />} />
 
                 <Route
                   element={

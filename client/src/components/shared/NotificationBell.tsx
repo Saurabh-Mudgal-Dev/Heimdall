@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { connectSocket } from '../../services/socket';
+import { useSocket } from '../../hooks/useSocket';
+import type { SocketNotification } from '../../context/SocketContext';
 import { formatRelativeTime } from '../../utils/formatters';
-import type { NotificationPayload } from '../../types';
-
-interface StoredNotification extends NotificationPayload {
-  id: string;
-  timestamp: string;
-  read: boolean;
-}
 
 const TYPE_CLASSES: Record<string, string> = {
   info: 'border-l-vault-info',
@@ -18,30 +12,10 @@ const TYPE_CLASSES: Record<string, string> = {
 };
 
 export const NotificationBell = () => {
-  const [notifications, setNotifications] = useState<StoredNotification[]>([]);
+  const { notifications, unreadCount, markNotificationRead, markAllNotificationsRead } = useSocket();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!localStorage.getItem('accessToken')) return;
-
-    const socket = connectSocket();
-    const handleNotification = (payload: NotificationPayload) => {
-      const notification: StoredNotification = {
-        ...payload,
-        id: `${Date.now()}-${Math.random()}`,
-        timestamp: new Date().toISOString(),
-        read: false,
-      };
-      setNotifications((previous) => [notification, ...previous].slice(0, 20));
-    };
-
-    socket.on('notification', handleNotification);
-    return () => {
-      socket.off('notification', handleNotification);
-    };
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -56,12 +30,8 @@ export const NotificationBell = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [open]);
 
-  const unread = notifications.filter((notification) => !notification.read).length;
-
-  const handleSelect = (notification: StoredNotification) => {
-    setNotifications((previous) =>
-      previous.map((item) => (item.id === notification.id ? { ...item, read: true } : item))
-    );
+  const handleSelect = (notification: SocketNotification) => {
+    markNotificationRead(notification.id);
     setOpen(false);
     if (notification.link) navigate(notification.link);
   };
@@ -72,20 +42,29 @@ export const NotificationBell = () => {
         type="button"
         onClick={() => setOpen((previous) => !previous)}
         aria-label="Notifications"
-        className="relative p-2 text-vault-text-secondary hover:text-vault-green transition-colors"
+        className="relative p-2 text-vault-text-secondary hover:text-vault-green transition-colors cursor-pointer"
       >
         <Bell className="w-4 h-4" />
-        {unread > 0 && (
+        {unreadCount > 0 && (
           <span className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-vault-danger text-black font-mono text-[9px] leading-[15px] text-center">
-            {unread > 9 ? '9+' : unread}
+            {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
         <div className="absolute right-0 top-full mt-2 w-80 bg-vault-bg-secondary border border-vault-border rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.6)] z-[90] overflow-hidden">
-          <div className="px-3 py-2 border-b border-vault-border font-mono text-[10px] uppercase tracking-widest text-vault-text-secondary">
-            Notifications
+          <div className="px-3 py-2 border-b border-vault-border flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-vault-text-secondary">
+            <span>Notifications ({unreadCount})</span>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllNotificationsRead}
+                className="text-vault-green hover:underline cursor-pointer"
+              >
+                Mark all read
+              </button>
+            )}
           </div>
 
           <div className="max-h-80 overflow-y-auto divide-y divide-vault-border/50">
@@ -100,7 +79,7 @@ export const NotificationBell = () => {
                 key={notification.id}
                 type="button"
                 onClick={() => handleSelect(notification)}
-                className={`w-full text-left px-3 py-2 border-l-2 hover:bg-vault-bg-hover transition-colors ${
+                className={`w-full text-left px-3 py-2 border-l-2 hover:bg-vault-bg-hover transition-colors cursor-pointer ${
                   TYPE_CLASSES[notification.type] || 'border-l-vault-border'
                 } ${notification.read ? 'opacity-60' : ''}`}
               >

@@ -6,10 +6,20 @@ import { useAuth } from '../hooks/useAuth';
 import { connectSocket, disconnectSocket } from '../services/socket';
 import type { ActivityEvent, NotificationPayload } from '../types';
 
-export interface SocketNotification extends NotificationPayload {
+export interface SocketNotification {
   id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'warning' | 'alert' | string;
+  link?: string;
   timestamp: string;
   read: boolean;
+}
+
+interface RawServerNotification extends Partial<NotificationPayload> {
+  entity?: string;
+  entityId?: string;
+  timestamp?: string;
 }
 
 export interface SocketContextValue {
@@ -21,6 +31,33 @@ export interface SocketContextValue {
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
 }
+
+const deriveLink = (entity?: string, entityId?: string): string | undefined => {
+  if (!entity || !entityId) return undefined;
+  if (entity === 'Case') return `/cases/${entityId}`;
+  if (entity === 'Evidence') return `/evidence/${entityId}`;
+  if (entity === 'WarrantRequest') return '/warrants';
+  if (entity === 'ForensicReport') return '/reports';
+  return undefined;
+};
+
+const normalizeNotification = (payload: RawServerNotification): SocketNotification => {
+  const rawType = payload.type || 'info';
+  const title =
+    payload.title ||
+    (payload.entity ? payload.entity.replace(/([A-Z])/g, ' $1').trim() : rawType.replace(/_/g, ' '));
+  const link = payload.link || deriveLink(payload.entity, payload.entityId);
+
+  return {
+    id: `${Date.now()}-${Math.random()}`,
+    title,
+    message: payload.message || 'New system notification',
+    type: ['info', 'warning', 'alert'].includes(rawType) ? rawType : 'info',
+    link,
+    timestamp: payload.timestamp || new Date().toISOString(),
+    read: false,
+  };
+};
 
 export const SocketContext = createContext<SocketContextValue | undefined>(undefined);
 
@@ -50,25 +87,23 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const onActivity = (event: ActivityEvent) => {
       setActivityEvents((prev) => [event, ...prev].slice(0, 50));
-    };
-
-    const onNotification = (payload: NotificationPayload) => {
-      const item: SocketNotification = {
-        ...payload,
-        id: `${Date.now()}-${Math.random()}`,
-        timestamp: new Date().toISOString(),
-        read: false,
-      };
-      setNotifications((prev) => [item, ...prev].slice(0, 25));
-
-      if (payload.type === 'alert') {
-        toast.error(`${payload.title}: ${payload.message}`);
-      } else {
-        toast(`${payload.title}: ${payload.message}`);
+      if (event.type === 'EVIDENCE_FLAGGED' || event.type === 'CUSTODY_SEALED') {
+        toast(event.message);
       }
     };
 
-    const onSystemAlert = (payload: { message: string; severity?: string }) => {
+    const onNotification = (payload: RawServerNotification) => {
+      const item = normalizeNotification(payload);
+      setNotifications((prev) => [item, ...prev].slice(0, 25));
+
+      if (item.type === 'alert') {
+        toast.error(`${item.title}: ${item.message}`);
+      } else {
+        toast(`${item.title}: ${item.message}`);
+      }
+    };
+
+    const onSystemAlert = (payload: { message: string }) => {
       toast.error(`SYSTEM ALERT: ${payload.message}`);
     };
 
