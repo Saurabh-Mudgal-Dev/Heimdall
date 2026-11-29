@@ -4,6 +4,8 @@ const { clientUrl } = require('./config/env');
 const errorMiddleware = require('./middlewares/errorMiddleware');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+const departmentRoutes = require('./routes/departmentRoutes');
+const caseRoutes = require('./routes/caseRoutes');
 
 const app = express();
 
@@ -17,6 +19,8 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/departments', departmentRoutes);
+app.use('/api/cases', caseRoutes);
 
 app.use(errorMiddleware);
 
