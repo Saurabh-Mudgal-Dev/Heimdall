@@ -8,6 +8,7 @@ import { AppShell } from './components/layout/AppShell';
 import { Panel } from './components/ui/Panel';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ROLES } from './utils/constants';
 import './index.css';
@@ -38,15 +39,7 @@ function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
-                <Route
-                  path="/"
-                  element={
-                    <ModulePlaceholder
-                      title="Evidence Command Matrix"
-                      subtitle="OPERATIONS DASHBOARD"
-                    />
-                  }
-                />
+                <Route path="/" element={<DashboardPage />} />
 
                 <Route
                   path="/cases"
