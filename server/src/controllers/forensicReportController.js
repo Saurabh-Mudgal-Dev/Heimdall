@@ -2,6 +2,7 @@ const ForensicReport = require('../models/ForensicReport');
 const Evidence = require('../models/Evidence');
 const Case = require('../models/Case');
 const ApiError = require('../utils/ApiError');
+const auditEmitter = require('../utils/auditEmitter');
 const { generateReportId } = require('../utils/generateId');
 
 const REPORT_POPULATE = [
@@ -55,6 +56,15 @@ const create = async (req, res, next) => {
       confidence,
       anomalies,
       status,
+    });
+
+    auditEmitter.emit('audit', {
+      action: 'REPORT_CREATED',
+      entity: 'ForensicReport',
+      entityId: report._id,
+      performedBy: req.user._id,
+      details: { reportId: report.reportId, evidence: evidence._id, conclusion: report.conclusion },
+      ipAddress: req.ip,
     });
 
     res.status(201).json({
@@ -161,6 +171,15 @@ const update = async (req, res, next) => {
 
     await report.save();
 
+    auditEmitter.emit('audit', {
+      action: 'REPORT_UPDATED',
+      entity: 'ForensicReport',
+      entityId: report._id,
+      performedBy: req.user._id,
+      details: { reportId: report.reportId, status: report.status, fields: Object.keys(req.body) },
+      ipAddress: req.ip,
+    });
+
     res.status(200).json({
       success: true,
       message: 'Forensic report updated',
@@ -190,6 +209,15 @@ const review = async (req, res, next) => {
     report.reviewedBy = req.user._id;
     if (reviewNotes !== undefined) report.reviewNotes = reviewNotes;
     await report.save();
+
+    auditEmitter.emit('audit', {
+      action: 'REPORT_REVIEWED',
+      entity: 'ForensicReport',
+      entityId: report._id,
+      performedBy: req.user._id,
+      details: { reportId: report.reportId, status, reviewNotes },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,

@@ -1,6 +1,7 @@
 const ChainOfCustody = require('../models/ChainOfCustody');
 const Evidence = require('../models/Evidence');
 const ApiError = require('../utils/ApiError');
+const auditEmitter = require('../utils/auditEmitter');
 
 const ACTION_ROLES = {
   transfer: ['investigator', 'super_admin'],
@@ -85,6 +86,26 @@ const addEntry = async (req, res, next) => {
           currentHolder: currentHolder || req.user._id,
           isSealed: action === 'seal',
         });
+
+    auditEmitter.emit('audit', {
+      action: 'CUSTODY_ENTRY_ADDED',
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: req.user._id,
+      details: { evidenceId: evidence.evidenceId, action, notes },
+      ipAddress: req.ip,
+    });
+
+    if (action === 'seal') {
+      auditEmitter.emit('audit', {
+        action: 'CUSTODY_SEALED',
+        entity: 'Evidence',
+        entityId: evidence._id,
+        performedBy: req.user._id,
+        details: { evidenceId: evidence.evidenceId },
+        ipAddress: req.ip,
+      });
+    }
 
     res.status(201).json({
       success: true,

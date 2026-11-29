@@ -1,6 +1,7 @@
 const WarrantRequest = require('../models/WarrantRequest');
 const Case = require('../models/Case');
 const ApiError = require('../utils/ApiError');
+const auditEmitter = require('../utils/auditEmitter');
 const { generateWarrantId } = require('../utils/generateId');
 
 const WARRANT_POPULATE = [
@@ -39,6 +40,15 @@ const create = async (req, res, next) => {
       justification,
       targetDescription,
       urgency,
+    });
+
+    auditEmitter.emit('audit', {
+      action: 'WARRANT_REQUESTED',
+      entity: 'WarrantRequest',
+      entityId: warrant._id,
+      performedBy: req.user._id,
+      details: { requestId: warrant.requestId, type: warrant.type, urgency: warrant.urgency },
+      ipAddress: req.ip,
     });
 
     res.status(201).json({
@@ -134,6 +144,15 @@ const review = async (req, res, next) => {
     }
 
     await warrant.save();
+
+    auditEmitter.emit('audit', {
+      action: 'WARRANT_REVIEWED',
+      entity: 'WarrantRequest',
+      entityId: warrant._id,
+      performedBy: req.user._id,
+      details: { requestId: warrant.requestId, status, reviewNotes },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,

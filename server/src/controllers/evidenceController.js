@@ -2,6 +2,7 @@ const Evidence = require('../models/Evidence');
 const Case = require('../models/Case');
 const ChainOfCustody = require('../models/ChainOfCustody');
 const ApiError = require('../utils/ApiError');
+const auditEmitter = require('../utils/auditEmitter');
 const { generateEvidenceId } = require('../utils/generateId');
 const {
   generateSHA256,
@@ -69,6 +70,15 @@ const create = async (req, res, next) => {
         },
       ],
       currentHolder: req.user._id,
+    });
+
+    auditEmitter.emit('audit', {
+      action: 'EVIDENCE_CREATED',
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: req.user._id,
+      details: { evidenceId: evidence.evidenceId, case: caseRef, type: evidence.type },
+      ipAddress: req.ip,
     });
 
     res.status(201).json({
@@ -153,6 +163,15 @@ const update = async (req, res, next) => {
 
     if (!evidence) throw new ApiError(404, 'Evidence not found');
 
+    auditEmitter.emit('audit', {
+      action: 'EVIDENCE_UPDATED',
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: req.user._id,
+      details: { evidenceId: evidence.evidenceId, fields: Object.keys(req.body) },
+      ipAddress: req.ip,
+    });
+
     res.status(200).json({
       success: true,
       message: 'Evidence updated',
@@ -178,9 +197,19 @@ const analyze = async (req, res, next) => {
     const evidence = await Evidence.findById(req.params.id);
     if (!evidence) throw new ApiError(404, 'Evidence not found');
 
+    const previousStatus = evidence.status;
     if (status) evidence.status = status;
     if (confidence !== undefined) evidence.confidence = confidence;
     await evidence.save();
+
+    auditEmitter.emit('audit', {
+      action: 'EVIDENCE_STATUS_CHANGED',
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: req.user._id,
+      details: { evidenceId: evidence.evidenceId, from: previousStatus, to: evidence.status, confidence: evidence.confidence },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,
@@ -204,6 +233,15 @@ const flag = async (req, res, next) => {
       evidence.annotations.push({ text: note, addedBy: req.user._id, addedAt: new Date() });
     }
     await evidence.save();
+
+    auditEmitter.emit('audit', {
+      action: 'EVIDENCE_FLAGGED',
+      entity: 'Evidence',
+      entityId: evidence._id,
+      performedBy: req.user._id,
+      details: { evidenceId: evidence.evidenceId, note },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,

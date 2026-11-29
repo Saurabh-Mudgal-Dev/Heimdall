@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
+const auditEmitter = require('../utils/auditEmitter');
 
 const getProfile = async (req, res) => {
   res.status(200).json({
@@ -24,6 +25,15 @@ const updateProfile = async (req, res, next) => {
     if (name) user.name = name;
 
     await user.save();
+
+    auditEmitter.emit('audit', {
+      action: 'USER_UPDATED',
+      entity: 'User',
+      entityId: user._id,
+      performedBy: req.user._id,
+      details: { fields: Object.keys(req.body) },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,
@@ -107,6 +117,15 @@ const updateUser = async (req, res, next) => {
 
     if (!user) throw new ApiError(404, 'User not found');
 
+    auditEmitter.emit('audit', {
+      action: 'USER_UPDATED',
+      entity: 'User',
+      entityId: user._id,
+      performedBy: req.user._id,
+      details: { fields: Object.keys(req.body) },
+      ipAddress: req.ip,
+    });
+
     res.status(200).json({
       success: true,
       message: 'User updated',
@@ -130,6 +149,15 @@ const deleteUser = async (req, res, next) => {
     );
 
     if (!user) throw new ApiError(404, 'User not found');
+
+    auditEmitter.emit('audit', {
+      action: 'USER_DEACTIVATED',
+      entity: 'User',
+      entityId: user._id,
+      performedBy: req.user._id,
+      details: { email: user.email },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,

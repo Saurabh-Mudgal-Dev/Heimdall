@@ -5,6 +5,7 @@ const {
   generateRefreshToken,
   verifyRefreshToken,
 } = require('../utils/tokenUtils');
+const auditEmitter = require('../utils/auditEmitter');
 
 const sanitizeUser = (user) => ({
   _id: user._id,
@@ -53,6 +54,15 @@ const register = async (req, res, next) => {
     const tokens = await issueTokens(user);
     const populated = await User.findById(user._id).populate('department', 'name code');
 
+    auditEmitter.emit('audit', {
+      action: 'USER_REGISTERED',
+      entity: 'User',
+      entityId: user._id,
+      performedBy: user._id,
+      details: { email: user.email, role: user.role },
+      ipAddress: req.ip,
+    });
+
     res.status(201).json({
       success: true,
       message: 'Registration successful',
@@ -82,6 +92,15 @@ const login = async (req, res, next) => {
 
     const tokens = await issueTokens(user);
     const populated = await User.findById(user._id).populate('department', 'name code');
+
+    auditEmitter.emit('audit', {
+      action: 'USER_LOGIN',
+      entity: 'User',
+      entityId: user._id,
+      performedBy: user._id,
+      details: { email: user.email },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,
@@ -129,6 +148,15 @@ const refresh = async (req, res, next) => {
 const logout = async (req, res, next) => {
   try {
     await User.findByIdAndUpdate(req.user._id, { $unset: { refreshToken: 1 } });
+
+    auditEmitter.emit('audit', {
+      action: 'USER_LOGOUT',
+      entity: 'User',
+      entityId: req.user._id,
+      performedBy: req.user._id,
+      details: { email: req.user.email },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,

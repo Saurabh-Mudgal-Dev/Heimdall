@@ -1,6 +1,7 @@
 const Department = require('../models/Department');
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
+const auditEmitter = require('../utils/auditEmitter');
 
 const create = async (req, res, next) => {
   try {
@@ -8,6 +9,15 @@ const create = async (req, res, next) => {
     if (!name || !code) throw new ApiError(400, 'Department name and code are required');
 
     const department = await Department.create({ name, code, description, head });
+
+    auditEmitter.emit('audit', {
+      action: 'DEPARTMENT_CREATED',
+      entity: 'Department',
+      entityId: department._id,
+      performedBy: req.user._id,
+      details: { name: department.name, code: department.code },
+      ipAddress: req.ip,
+    });
 
     res.status(201).json({
       success: true,
@@ -94,6 +104,15 @@ const update = async (req, res, next) => {
 
     if (!department) throw new ApiError(404, 'Department not found');
 
+    auditEmitter.emit('audit', {
+      action: 'DEPARTMENT_UPDATED',
+      entity: 'Department',
+      entityId: department._id,
+      performedBy: req.user._id,
+      details: { fields: Object.keys(req.body) },
+      ipAddress: req.ip,
+    });
+
     res.status(200).json({
       success: true,
       message: 'Department updated',
@@ -112,6 +131,15 @@ const remove = async (req, res, next) => {
       { new: true }
     );
     if (!department) throw new ApiError(404, 'Department not found');
+
+    auditEmitter.emit('audit', {
+      action: 'DEPARTMENT_DEACTIVATED',
+      entity: 'Department',
+      entityId: department._id,
+      performedBy: req.user._id,
+      details: { name: department.name, code: department.code },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,

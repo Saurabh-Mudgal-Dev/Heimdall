@@ -1,6 +1,7 @@
 const Case = require('../models/Case');
 const Department = require('../models/Department');
 const ApiError = require('../utils/ApiError');
+const auditEmitter = require('../utils/auditEmitter');
 const { generateCaseNumber } = require('../utils/generateId');
 
 const STATUS_TRANSITIONS = {
@@ -89,6 +90,15 @@ const create = async (req, res, next) => {
 
     const populated = await Case.findById(newCase._id).populate(CASE_POPULATE);
 
+    auditEmitter.emit('audit', {
+      action: 'CASE_CREATED',
+      entity: 'Case',
+      entityId: newCase._id,
+      performedBy: req.user._id,
+      details: { caseNumber: newCase.caseNumber, title: newCase.title, priority: newCase.priority },
+      ipAddress: req.ip,
+    });
+
     res.status(201).json({
       success: true,
       message: 'Case created',
@@ -176,6 +186,15 @@ const update = async (req, res, next) => {
 
     if (!updated) throw new ApiError(404, 'Case not found');
 
+    auditEmitter.emit('audit', {
+      action: 'CASE_UPDATED',
+      entity: 'Case',
+      entityId: updated._id,
+      performedBy: req.user._id,
+      details: { caseNumber: updated.caseNumber, fields: Object.keys(req.body) },
+      ipAddress: req.ip,
+    });
+
     res.status(200).json({
       success: true,
       message: 'Case updated',
@@ -205,9 +224,19 @@ const updateStatus = async (req, res, next) => {
       );
     }
 
+    const previousStatus = foundCase.status;
     foundCase.status = status;
     foundCase.closedAt = status === 'closed' ? new Date() : null;
     await foundCase.save();
+
+    auditEmitter.emit('audit', {
+      action: 'CASE_STATUS_CHANGED',
+      entity: 'Case',
+      entityId: foundCase._id,
+      performedBy: req.user._id,
+      details: { caseNumber: foundCase.caseNumber, from: previousStatus, to: status },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,
@@ -227,6 +256,15 @@ const remove = async (req, res, next) => {
       { new: true }
     );
     if (!archived) throw new ApiError(404, 'Case not found');
+
+    auditEmitter.emit('audit', {
+      action: 'CASE_ARCHIVED',
+      entity: 'Case',
+      entityId: archived._id,
+      performedBy: req.user._id,
+      details: { caseNumber: archived.caseNumber },
+      ipAddress: req.ip,
+    });
 
     res.status(200).json({
       success: true,
