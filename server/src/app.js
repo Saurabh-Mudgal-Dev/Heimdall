@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const connectDB = require('./config/db');
 const { clientUrl } = require('./config/env');
 const errorMiddleware = require('./middlewares/errorMiddleware');
 const authRoutes = require('./routes/authRoutes');
@@ -22,6 +23,15 @@ app.use(cors({ origin: clientUrl, credentials: true }));
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'Heimdall API is running', timestamp: new Date() });
+});
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.use('/api/auth', authRoutes);
