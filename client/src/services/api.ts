@@ -2,8 +2,11 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 type RetriableRequest = InternalAxiosRequestConfig & { _retry?: boolean };
 
+const apiOrigin = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '');
+const API_BASE_URL = apiOrigin ? `${apiOrigin}/api` : '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -34,7 +37,7 @@ api.interceptors.response.use(
       }
 
       try {
-        const { data } = await axios.post('/api/auth/refresh', { refreshToken });
+        const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken });
         const accessToken = data.data.accessToken as string;
 
         localStorage.setItem('accessToken', accessToken);

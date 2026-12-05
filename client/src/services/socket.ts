@@ -1,14 +1,17 @@
 import { io } from 'socket.io-client';
 import type { Socket } from 'socket.io-client';
 
+const socketOrigin = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '');
+
 let socket: Socket | null = null;
 
 export const getSocket = () => {
   if (!socket) {
-    socket = io({
+    const options = {
       autoConnect: false,
       auth: { token: localStorage.getItem('accessToken') },
-    });
+    };
+    socket = socketOrigin ? io(socketOrigin, options) : io(options);
   }
   return socket;
 };
